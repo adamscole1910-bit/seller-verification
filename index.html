@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopify Seller Permit Verification</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffff;
+            color: #228B22;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #5e72e4 0%, #825ee4 100%);
+        }
+        
+        .btn-primary {
+            background-color: #228B22;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background-color: #228B22;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .plan-card {
+            transition: all 0.3s ease;
+            border: 1px solid #e5e7eb;
+        }
+        
+        .plan-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border-color: #5e72e4;
+        }
+        
+        .feature-list li:before {
+            content: "✓";
+            color: #10b981;
+            font-weight: bold;
+            display: inline-block;
+            width: 1em;
+            margin-left: -1em;
+        }
+        
+        .nav-link {
+            position: relative;
+        }
+        
+        .nav-link:after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -2px;
+            left: 0;
+            background-color: #5e72e4;
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover:after {
+            width: 100%;
+        }
+        
+        .active:after {
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <i class="fas fa-store text-indigo-600 text-2xl mr-2"></i>
+                        <span class="text-xl font-bold text-gray-900">PermitVerify</span>
+                    </div>
+                </div>
+                <div class="hidden sm:ml-6 sm:flex sm:space-x-8">
+                    <a href="#" class="nav-link active border-indigo-500 text-gray-900 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium" onclick="showSection('verification')">
+                        Verification
+                    </a>
+                    <a href="#" class="nav-link border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium" onclick="showSection('pricing')">
+                        Plans & Pricing
+                    </a>
+                    <a href="#" class="nav-link border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium" onclick="showSection('application')">
+                        Application
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Verification Section -->
+        <section id="verification-section" class="py-12">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="bg-white shadow rounded-lg overflow-hidden">
+                    <div class="gradient-bg px-6 py-8 text-center">
+                        <h1 class="text-3xl font-bold text-white">Shopify Seller Permit Verification</h1>
+                        <p class="mt-2 text-indigo-100">Verify the compliance status of any Shopify store</p>
+                    </div>
+                    
+                    <div class="px-6 py-8">
+                        <div class="max-w-md mx-auto">
+                            <div class="mb-6">
+                                <label for="store-url" class="block text-sm font-medium text-gray-700 mb-1">Enter Shopify Store URL</label>
+                                <div class="mt-1 flex rounded-md shadow-sm">
+                                    <span class="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500 sm:text-sm">
+                                        https://
+                                    </span>
+                                    <input type="text" name="store-url" id="store-url" class="focus:ring-indigo-500 focus:border-indigo-500 flex-1 block w-full rounded-none rounded-r-md sm:text-sm border-gray-300 p-2 border" placeholder="example.myshopify.com">
+                                </div>
+                            </div>
+                            <button onclick="verifyStore()" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white btn-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                                Verify Store
+                            </button>
+                        </div>
+                        
+                        <!-- Verification Result (hidden by default) -->
+                        <div id="verification-result" class="hidden mt-10 border-t pt-8">
+                            <div class="text-center">
+                                <h2 class="text-lg font-medium text-gray-900">Verification Result</h2>
+                                <p class="mt-1 text-sm text-gray-500" id="verified-url">Store URL: <span class="font-medium"></span></p>
+                                
+                                <div class="mt-6 p-4 bg-red-50 rounded-lg border border-red-200">
+                                    <div class="flex">
+                                        <div class="flex-shrink-0">
+                                            <i class="fas fa-exclamation-circle h-5 w-5 text-red-400"></i>
+                                        </div>
+                                        <div class="ml-3">
+                                            <h3 class="text-sm font-medium text-red-800">Compliance Alert</h3>
+                                            <div class="mt-2 text-sm text-red-700">
+                                                <p>This store does not have an active seller permit and has been flagged for violations of Shopify Sales and Tax Policies.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-8">
+                                    <p class="text-sm text-gray-500">Click the button below to get a compliance plan for your store.</p>
+                                    <button onclick="showSection('pricing')" class="mt-4 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white btn-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                                        Click here to get a plan for your store
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pricing Section (hidden by default) -->
+        <section id="pricing-section" class="hidden py-12 bg-gray-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <h2 class="text-3xl font-extrabold text-gray-900 sm:text-4xl">
+                        Compliance Plans & Pricing
+                    </h2>
+                    <p class="mt-3 max-w-2xl mx-auto text-xl text-gray-500 sm:mt-4">
+                        Choose the plan that fits your business needs
+                    </p>
+                </div>
+
+                <div class="mt-12 space-y-4 sm:mt-16 sm:space-y-0 sm:grid sm:grid-cols-3 sm:gap-6 lg:max-w-4xl lg:mx-auto xl:max-w-none xl:mx-0">
+                    <!-- Basic Plan -->
+                    <div class="plan-card bg-white rounded-lg shadow divide-y divide-gray-200">
+                        <div class="p-6">
+                            <h2 class="text-lg leading-6 font-medium text-gray-900">Basic Plan</h2>
+                            <p class="mt-4">
+                                <span class="text-4xl font-extrabold text-gray-900">$105</span>
+                                <span class="text-base font-medium text-gray-500">/year</span>
+                            </p>
+                            <p class="mt-4 text-sm text-gray-500">
+                                Essential compliance for small businesses
+                            </p>
+                            <button onclick="showSection('application')" class="mt-8 block w-full bg-gray-800 border border-gray-800 rounded-md py-2 text-sm font-semibold text-white text-center hover:bg-gray-900">
+                                Select Plan
+                            </button>
+                        </div>
+                        <div class="pt-6 pb-8 px-6">
+                            <h3 class="text-xs font-medium text-gray-900 tracking-wide uppercase">What's included</h3>
+                            <ul class="mt-6 space-y-4 feature-list">
+                                <li class="text-base text-gray-500">1 Year compliance coverage</li>
+                                <li class="text-base text-gray-500">Annual renewal</li>
+                                <li class="text-base text-gray-500">Basic compliance monitoring</li>
+                                <li class="text-base text-gray-500">Access to sales and tax proceedings</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Standard Plan -->
+                    <div class="plan-card bg-white rounded-lg shadow divide-y divide-gray-200 border-2 border-indigo-500 transform scale-105">
+                        <div class="p-6">
+                            <h2 class="text-lg leading-6 font-medium text-gray-900">Standard Plan</h2>
+                            <p class="mt-4">
+                                <span class="text-4xl font-extrabold text-gray-900">$255</span>
+                                <span class="text-base font-medium text-gray-500">/3 years</span>
+                            </p>
+                            <p class="mt-4 text-sm text-gray-500">
+                                Best value for growing businesses
+                            </p>
+                            <button onclick="showSection('application')" class="mt-8 block w-full gradient-bg border border-transparent rounded-md py-2 text-sm font-semibold text-white text-center hover:opacity-90">
+                                Select Plan
+                            </button>
+                        </div>
+                        <div class="pt-6 pb-8 px-6">
+                            <h3 class="text-xs font-medium text-gray-900 tracking-wide uppercase">What's included</h3>
+                            <ul class="mt-6 space-y-4 feature-list">
+                                <li class="text-base text-gray-500">3 years compliance coverage</li>
+                                <li class="text-base text-gray-500">Compliance with sales and tax policies</li>
+                                <li class="text-base text-gray-500">Priority email support</li>
+                                <li class="text-base text-gray-500">Regular compliance updates</li>
+                                <li class="text-base text-gray-500">All Basic Plan features</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Premium Plan -->
+                    <div class="plan-card bg-white rounded-lg shadow divide-y divide-gray-200">
+                        <div class="p-6">
+                            <h2 class="text-lg leading-6 font-medium text-gray-900">Premium Plan</h2>
+                            <p class="mt-4">
+                                <span class="text-4xl font-extrabold text-gray-900">$460</span>
+                                <span class="text-base font-medium text-gray-500">/5 years</span>
+                            </p>
+                            <p class="mt-4 text-sm text-gray-500">
+                                Comprehensive protection for established stores
+                            </p>
+                            <button onclick="showSection('application')" class="mt-8 block w-full bg-gray-800 border border-gray-800 rounded-md py-2 text-sm font-semibold text-white text-center hover:bg-gray-900">
+                                Select Plan
+                            </button>
+                        </div>
+                        <div class="pt-6 pb-8 px-6">
+                            <h3 class="text-xs font-medium text-gray-900 tracking-wide uppercase">What's included</h3>
+                            <ul class="mt-6 space-y-4 feature-list">
+                                <li class="text-base text-gray-500">5 years compliance coverage</li>
+                                <li class="text-base text-gray-500">24/7 priority support</li>
+                                <li class="text-base text-gray-500">Active compliance monitoring</li>
+                                <li class="text-base text-gray-500">Quarterly compliance reports</li>
+                                <li class="text-base text-gray-500">All Standard Plan features</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Application Form Section (hidden by default) -->
+        <section id="application-section" class="hidden py-12">
+            <div class="max-w-md mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="bg-white shadow rounded-lg overflow-hidden">
+                    <div class="gradient-bg px-6 py-8 text-center">
+                        <h1 class="text-2xl font-bold text-white">Application Form</h1>
+                        <p class="mt-2 text-indigo-100">Complete your compliance plan application</p>
+                    </div>
+                    
+                    <div class="px-6 py-8">
+                        <form id="application-form" class="space-y-6">
+                            <div>
+                                <label for="email" class="block text-sm font-medium text-gray-700">Email address</label>
+                                <div class="mt-1">
+                                    <input id="email" name="email" type="email" autocomplete="email" required class="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label for="store-url" class="block text-sm font-medium text-gray-700">Store URL</label>
+                                <div class="mt-1">
+                                    <input id="store-url-form" name="store-url" type="text" required class="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label for="business-name" class="block text-sm font-medium text-gray-700">Business name</label>
+                                <div class="mt-1">
+                                    <input id="business-name" name="business-name" type="text" required class="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label for="location" class="block text-sm font-medium text-gray-700">Location</label>
+                                <div class="mt-1">
+                                    <select id="location" name="location" required class="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                                        <option value="">Select your country</option>
+                                        <option value="US">United States</option>
+                                        <option value="CA">Canada</option>
+                                        <option value="UK">United Kingdom</option>
+                                        <option value="AU">Australia</option>
+                                        <option value="DE">Germany</option>
+                                        <option value="FR">France</option>
+                                        <option value="JP">Japan</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="flex items-center h-5">
+                                    <input id="terms" name="terms" type="checkbox" required class="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded">
+                                </div>
+                                <div class="ml-3 text-sm">
+                                    <label for="terms" class="font-medium text-gray-700">I agree to the <a href="#" class="text-indigo-600 hover:text-indigo-500">terms and conditions</a></label>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white btn-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                                    Submit Application
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Success Modal (hidden by default) -->
+        <div id="success-modal" class="hidden fixed z-10 inset-0 overflow-y-auto">
+            <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+                <div class="fixed inset-0 transition-opacity" aria-hidden="true">
+                    <div class="absolute inset-0 bg-gray-500 opacity-75"></div>
+                </div>
+                <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+                <div class="inline-block align-bottom bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-sm sm:w-full sm:p-6">
+                    <div>
+                        <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100">
+                            <i class="fas fa-check text-green-600"></i>
+                        </div>
+                        <div class="mt-3 text-center sm:mt-5">
+                            <h3 class="text-lg leading-6 font-medium text-gray-900">Application Submitted!</h3>
+                            <div class="mt-2">
+                                <p class="text-sm text-gray-500">
+                                    Thank you for your application. We've sent a confirmation to your email address and will contact you shortly.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-5 sm:mt-6">
+                        <button type="button" onclick="hideModal()" class="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 gradient-bg text-base font-medium text-white hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm">
+                            Return to Verification
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white mt-12">
+        <div class="max-w-7xl mx-auto py-12 px-4 overflow-hidden sm:px-6 lg:px-8">
+            <nav class="-mx-5 -my-2 flex flex-wrap justify-center" aria-label="Footer">
+                <div class="px-5 py-2">
+                    <a href="#" class="text-base text-gray-500 hover:text-gray-900" onclick="showSection('verification')">
+                        Verification
+                    </a>
+                </div>
+                <div class="px-5 py-2">
+                    <a href="#" class="text-base text-gray-500 hover:text-gray-900" onclick="showSection('pricing')">
+                        Plans & Pricing
+                    </a>
+                </div>
+                <div class="px-5 py-2">
+                    <a href="#" class="text-base text-gray-500 hover:text-gray-900" onclick="showSection('application')">
+                        Application
+                    </a>
+                </div>
+                <div class="px-5 py-2">
+                    <a href="#" class="text-base text-gray-500 hover:text-gray-900">
+                        Privacy Policy
+                    </a>
+                </div>
+                <div class="px-5 py-2">
+                    <a href="#" class="text-base text-gray-500 hover:text-gray-900">
+                        Terms
+                    </a>
+                </div>
+            </nav>
+            <p class="mt-8 text-center text-base text-gray-400">
+                &copy; 2023 PermitVerify. All rights reserved.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Show/hide sections
+        function showSection(sectionId) {
+            // Hide all sections
+            document.getElementById('verification-section').classList.add('hidden');
+            document.getElementById('pricing-section').classList.add('hidden');
+            document.getElementById('application-section').classList.add('hidden');
+            
+            // Show selected section
+            document.getElementById(sectionId + '-section').classList.remove('hidden');
+            
+            // Update active nav link
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active', 'border-indigo-500', 'text-gray-900');
+                link.classList.add('border-transparent', 'text-gray-500');
+            });
+            
+            // Set the clicked link as active
+            if (sectionId === 'verification') {
+                document.querySelector('.nav-link').classList.add('active', 'border-indigo-500', 'text-gray-900');
+                document.querySelector('.nav-link').classList.remove('border-transparent', 'text-gray-500');
+            }
+        }
+        
+        // Verify store function
+        function verifyStore() {
+            const storeUrl = document.getElementById('store-url').value;
+            if (storeUrl.trim() === '') {
+                alert('Please enter a Shopify store URL');
+                return;
+            }
+            
+            document.getElementById('verified-url').querySelector('span').textContent = storeUrl;
+            document.getElementById('verification-result').classList.remove('hidden');
+            
+            // Scroll to results
+            document.getElementById('verification-result').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Handle form submission
+        document.getElementById('application-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // In a real implementation, you would send the form data to your server/email
+            // For this demo, we'll just show the success modal
+            
+            // Get form values
+            const formData = {
+                email: document.getElementById('email').value,
+                storeUrl: document.getElementById('store-url-form').value,
+                businessName: document.getElementById('business-name').value,
+                location: document.getElementById('location').value
+            };
+            
+            console.log('Form submitted:', formData);
+            
+            // Show success modal
+            document.getElementById('success-modal').classList.remove('hidden');
+        });
+        
+        // Hide modal
+        function hideModal() {
+            document.getElementById('success-modal').classList.add('hidden');
+            showSection('verification');
+        }
+    </script>
+</body>
+</html>
